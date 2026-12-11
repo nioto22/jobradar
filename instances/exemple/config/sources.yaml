@@ -1,0 +1,68 @@
+# Sources « seed » de l'instance d'exemple. Le Scout ajoute les siennes (cabinets, pages carrières…).
+# Pas de job boards « remote » : la cible est Lausanne / Lyon uniquement.
+
+sources:
+  # ------------------------------------------------------------------ API
+  - id: france_travail
+    name: France Travail (Rhône)
+    kind: api
+    connector: france_travail
+    profiles: [lyon_fr]
+    category: job_board
+    min_interval_hours: 6
+
+  - id: adzuna_ch
+    name: Adzuna Suisse (Lausanne)
+    kind: api
+    connector: adzuna
+    url: ch
+    profiles: [lausanne_ch]
+    category: aggregator
+    min_interval_hours: 6
+
+  - id: adzuna_fr
+    name: Adzuna France (Lyon +20 km)
+    kind: api
+    connector: adzuna
+    url: fr
+    profiles: [lyon_fr]
+    category: aggregator
+    min_interval_hours: 6
+
+  - id: google_jobs
+    name: Google Jobs (SerpAPI) — agrège LinkedIn, jobs.ch, jobup, Indeed…
+    kind: api
+    connector: serpapi_google_jobs
+    profiles: ["*"]
+    category: aggregator
+    min_interval_hours: 24
+
+  # ------------------------------------------------------------------ alertes e-mail
+  - id: email_alerts
+    name: Alertes e-mail (libellé dédié à l'instance)
+    kind: email
+    connector: email_alerts
+    profiles: ["*"]
+    category: aggregator
+    min_interval_hours: 1
+
+  # ------------------------------------------------------------------ recherche web
+  - id: ws_lausanne_supply
+    name: Supply chain manager Lausanne (recherche web)
+    kind: web_search
+    connector: web_search
+    query: "Supply Chain Manager OR Head of Logistics job Lausanne Vaud"
+    profiles: [lausanne_ch]
+    category: recruiter
+    min_interval_hours: 24
+    params: {user_location: {city: Lausanne, country: CH, timezone: Europe/Zurich}}
+
+  - id: ws_lyon_supply
+    name: Responsable supply chain / logistique Lyon (recherche web)
+    kind: web_search
+    connector: web_search
+    query: "offre emploi responsable supply chain OR responsable logistique Lyon"
+    profiles: [lyon_fr]
+    category: aggregator
+    min_interval_hours: 24
+    params: {user_location: {city: Lyon, country: FR, timezone: Europe/Paris}}

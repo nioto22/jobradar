@@ -1,0 +1,99 @@
+# Instance « exemple » (fictive) — Supply chain / logistique. Même moteur que l'instance principale ;
+# seul ce dossier change. Montre les règles génériques : taux d'activité, plancher salarial,
+# entreprise exclue, compétences bonus et pré-filtre en listes.
+
+domain:
+  name: JobRadar Supply chain
+  role_label: >-
+    poste de management en supply chain, logistique, approvisionnements ou opérations, avec responsabilité
+    managériale (manager, head of, directeur, responsable), en industrie ou distribution. Les postes
+    d'opérateur, de cariste, d'assistant, de commercial ou purement informatiques ne sont PAS dans la cible.
+  bonus_skills: ["S&OP", "SAP", "WMS", "Lean", "Douane"]
+  bonus_points: 4
+  scoring_guide: >-
+    90+ = poste de management supply chain / logistique, zone et taux compatibles ; 70-85 = même niveau dans
+    un périmètre voisin (achats, opérations) ; 50-65 = poste de spécialiste sans management ; <40 = trop
+    junior, métier hors cible ou contraintes non respectées pour ce profil.
+  red_flags_hint: >-
+    niveau trop junior, salaire nettement sous les attentes, poste en réalité commercial, déplacements
+    très fréquents, mission d'intérim très courte (< 3 mois), localisation hors zone, annonce floue
+  summary_hint: "entreprise et secteur, périmètre du poste, management, taux d'activité, conditions"
+  extract_hint: "supply chain, logistique, approvisionnement, entrepôt, S&OP, planification, opérations, achats"
+  probe_regex: "supply|logisti|approvisionn|entrep[oô]t|warehouse|planning|planification|opérations|operations"
+  work_rate_target: 80
+  work_rate_penalty: 10
+  exclude_companies: ["Acme Logistique"]     # employeur actuel (fictif)
+
+profiles:
+  - id: lausanne_ch
+    label: Lausanne (CH)
+    emoji: "🇨🇭"
+    description: >-
+      Poste de management supply chain / logistique / approvisionnements / opérations dans la région
+      lausannoise, idéalement à 80 % (ou « 80-100 % »). CDI ou mission d'intérim longue.
+      Attente : 120 000 CHF brut annuel à 100 %. Anglais professionnel OK.
+    keywords: ["supply chain manager", "responsable logistique", "head of logistics", "S&OP manager"]
+    location:
+      label: Lausanne
+      country: ch
+      aliases: [lausanne, renens, prilly, pully, ecublens, crissier, bussigny, morges, epalinges, lutry,
+                le mont sur lausanne, chavannes pres renens]
+    remote: onsite_ok
+    contract_types: [CDI, interim]
+    salary_floor: {amount_fte: 120000, currency: CHF}
+    connector_params:
+      adzuna: {where: "Lausanne", distance: 15}
+      serpapi_google_jobs:
+        queries: ["Supply Chain Manager Lausanne", "responsable logistique Vaud"]
+        location: "Lausanne, Switzerland"
+        gl: ch
+        hl: fr
+
+  - id: lyon_fr
+    label: Lyon
+    emoji: "🇫🇷"
+    description: >-
+      Même type de poste (management supply chain / logistique / approvisionnements / opérations) dans la
+      métropole de Lyon, idéalement à 80 %. CDI ou mission d'intérim longue. Attente : 70 000 EUR brut annuel à 100 %.
+    keywords: ["responsable supply chain", "responsable logistique", "responsable approvisionnement",
+               "directeur des opérations"]
+    location:
+      label: Métropole de Lyon
+      country: fr
+      aliases: [lyon, villeurbanne, venissieux, bron, saint priest, vaulx en velin, caluire et cuire,
+                ecully, dardilly, limonest, saint fons, corbas, chassieu, meyzieu, decines charpieu]
+    remote: onsite_ok
+    contract_types: [CDI, interim]
+    salary_floor: {amount_fte: 70000, currency: EUR}
+    connector_params:
+      france_travail:
+        departements: ["69"]
+        keywords: ["responsable supply chain", "responsable logistique", "approvisionnement"]
+        publieeDepuis: 7
+      adzuna: {where: "Lyon", distance: 20}
+      serpapi_google_jobs:
+        queries: ["responsable supply chain Lyon", "responsable logistique Lyon"]
+        location: "Lyon, Auvergne-Rhone-Alpes, France"
+        gl: fr
+        hl: fr
+
+# Pré-filtre gratuit (regex) appliqué AVANT tout appel LLM. Chaque liste est combinée en « a|b|c ».
+prefilter:
+  strong:
+    - 'supply'
+    - 'logisti'
+    - 'approvisionn'
+    - '\bS&OP\b'
+    - 'entrep[oô]t|warehouse'
+    - '\boperations? (manager|director|lead)'
+    - 'directeur (des )?op[ée]rations|directrice (des )?op[ée]rations'
+    - 'head of (logistics|operations|planning)'
+  weak:
+    - '\bmanager\b|responsable|head of|directeur|directrice|director|\blead\b'
+  title_any:
+    - 'manager|responsable|head|directeur|directrice|director|lead|chef'
+  exclude:
+    - '\bstage\b|stagiaire|internship|\bintern\b|alternan|apprenti'
+    - 'op[ée]rat(eur|rice|or)\b|cariste|pr[ée]parat(eur|rice)|assistant'
+    - 'commercial|sales|vendeu|business developer'
+    - 'd[ée]veloppeu|developer|software|informatique'

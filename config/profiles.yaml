@@ -1,0 +1,100 @@
+# Profils de recherche = les 3 « bots ». Chaque annonce est notée pour chaque profil.
+# Exemple fourni : développeur Android / Kotlin Multiplatform (Genève, Paris hybride, full remote).
+# Adapte `domain` et `profiles` à ton métier : voir aussi instances/exemple/config/profiles.yaml.
+# `description` est lue par l'agent d'étude (LLM) : c'est là que tu exprimes tes critères fins.
+# `location.aliases` : lieux acceptés (comparaison sans accents ni casse).
+
+# Métier visé : tout ce qui rend le moteur spécifique à ce candidat (lu par les agents).
+domain:
+  name: JobRadar Android/KMP
+  role_label: "développeur Android / Kotlin / Kotlin Multiplatform (mobile) ; secondairement développeur web / SaaS"
+  bonus_skills: ["Kotlin Multiplatform", "Compose"]
+  scoring_guide: >-
+    90+ = match idéal (Android senior KMP/Compose, contraintes respectées) ; 60-80 = bon poste Android
+    Kotlin ; poste web/SaaS/fullstack sans Android = 40-55 au plus (pas de produit web en prod à montrer),
+    jusqu'à 65 s'il inclut une app mobile Kotlin/KMP ; <40 = hors cible ou contraintes non respectées.
+  red_flags_hint: >-
+    salaire très bas, stack legacy (Java seul), poste en réalité iOS/Flutter/React Native,
+    localisation incompatible, annonce floue
+  summary_hint: "produit, stack, conditions"
+  extract_hint: "mobile, Android, Kotlin, KMP, Compose, Flutter, iOS"
+  probe_regex: "android|kotlin|kmp|multiplatform|mobile"
+
+profiles:
+  - id: geneve
+    label: Genève
+    emoji: "🇨🇭"
+    description: >-
+      Développeur Android Kotlin et/ou Kotlin Multiplatform (KMP, Compose Multiplatform) basé à Genève
+      ou dans le Grand Genève (Nyon, Genevois français). Sur site ou hybride acceptés. CDI/CDD suisse
+      ou mission freelance. Candidat francophone.
+    keywords: ["Kotlin Multiplatform", "Android Kotlin", "développeur Android"]
+    location:
+      label: Genève
+      country: ch
+      aliases: [geneve, geneva, genf, carouge, lancy, meyrin, vernier, plan les ouates, onex, thonex,
+                chene bourg, grand saconnex, cointrin, versoix, bernex, nyon, gland,
+                saint julien en genevois, annemasse, ferney voltaire, saint genis pouilly]
+    remote: onsite_ok
+    contract_types: [CDI, CDD, freelance, portage, interim]
+    connector_params:
+      adzuna: {where: "Genève", distance: 30}
+      serpapi_google_jobs:
+        queries: ["développeur Android Kotlin Genève", "Kotlin Multiplatform developer Geneva"]
+        location: "Geneva, Switzerland"
+        gl: ch
+        hl: fr
+
+  - id: paris_hybride
+    label: Paris · 2 j sur site
+    emoji: "🗼"
+    description: >-
+      Développeur Android Kotlin et/ou KMP à Paris ou petite couronne, avec AU MAXIMUM 2 jours par
+      semaine sur site (le reste en télétravail). Au-delà de 2 jours, le poste ne convient pas.
+      CDI ou freelance/portage.
+    keywords: ["kotlin", "android kotlin", "kotlin multiplatform"]
+    location:
+      label: Paris
+      country: fr
+      aliases: [paris, ile de france, idf, la defense, boulogne billancourt, issy les moulineaux,
+                levallois perret, neuilly sur seine, courbevoie, puteaux, nanterre, saint denis,
+                montrouge, vincennes, rueil malmaison, clichy, saint ouen, ivry sur seine, montreuil]
+    remote: hybrid_max
+    max_onsite_days: 2
+    contract_types: [CDI, CDD, freelance, portage, interim]
+    connector_params:
+      france_travail: {departements: ["75", "92", "93", "94"], keywords: ["kotlin", "android"], publieeDepuis: 7}
+      adzuna: {where: "Paris", distance: 15, keywords: ["kotlin", "android kotlin"]}
+      serpapi_google_jobs:
+        queries: ["développeur Android Kotlin Paris télétravail", "Kotlin Multiplatform Paris"]
+        location: "Paris, Ile-de-France, France"
+        gl: fr
+        hl: fr
+
+  - id: full_remote
+    label: Full remote
+    emoji: "🌍"
+    description: >-
+      Poste Android Kotlin / KMP en télétravail 100 %, compatible avec une résidence en France
+      (fuseau CET) : employeur français/européen, remote Europe/EMEA ou worldwide. CDI (ou via EOR)
+      ou mission freelance/portage. Les postes « remote US only » ne conviennent pas.
+    keywords: ["kotlin multiplatform", "android kotlin"]
+    location: null
+    remote: full_remote
+    contract_types: [CDI, CDD, freelance, portage, interim]
+    connector_params:
+      adzuna: {keywords: ["kotlin remote", "android télétravail complet"]}
+      remotive: {search_terms: ["kotlin", "android"]}
+      remoteok: {tags: ["kotlin", "android"]}
+      himalayas: {search_terms: ["kotlin multiplatform", "android kotlin"]}
+      serpapi_google_jobs:
+        queries: ["Kotlin Multiplatform remote", "Android Kotlin full remote"]
+        ltype: 1
+        gl: fr
+        hl: fr
+
+# Pré-filtre gratuit (regex) appliqué AVANT tout appel LLM. Laisser vide pour les valeurs par défaut.
+prefilter: {}
+#  strong: "android|kotlin|\\bkmp\\b|multiplatform"
+#  weak: "\\bmobile\\b"
+#  exclude: "\\bstage\\b|stagiaire|internship|alternan"

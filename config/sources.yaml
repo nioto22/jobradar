@@ -1,0 +1,143 @@
+# Sources « seed ». L'agent Scout ajoute les siennes en base (added_by=scout) sans toucher ce fichier.
+# kind : api | rss | email | page | web_search      profiles : ids de profils ou ["*"]
+# min_interval_hours : délai minimum entre deux appels (respect des quotas / conditions d'usage)
+
+sources:
+  # ------------------------------------------------------------------ API officielles / publiques
+  - id: france_travail
+    name: France Travail (API Offres d'emploi v2)
+    kind: api
+    connector: france_travail
+    profiles: [paris_hybride]
+    category: job_board
+    min_interval_hours: 6
+
+  - id: adzuna_fr
+    name: Adzuna France
+    kind: api
+    connector: adzuna
+    url: fr
+    profiles: [paris_hybride, full_remote]
+    category: aggregator
+    min_interval_hours: 6
+
+  - id: adzuna_ch
+    name: Adzuna Suisse
+    kind: api
+    connector: adzuna
+    url: ch
+    profiles: [geneve]
+    category: aggregator
+    min_interval_hours: 6
+
+  - id: remotive
+    name: Remotive
+    kind: api
+    connector: remotive
+    profiles: [full_remote]
+    category: remote_board
+    min_interval_hours: 8          # Remotive demande peu d'appels par jour
+    attribution: Remotive
+
+  - id: remoteok
+    name: Remote OK
+    kind: api
+    connector: remoteok
+    profiles: [full_remote]
+    category: remote_board
+    min_interval_hours: 6
+    attribution: Remote OK
+
+  - id: himalayas
+    name: Himalayas
+    kind: api
+    connector: himalayas
+    profiles: [full_remote]
+    category: remote_board
+    min_interval_hours: 12         # données rafraîchies 1×/jour
+    attribution: Himalayas
+
+  - id: weworkremotely
+    name: We Work Remotely
+    kind: rss
+    connector: rss
+    url: https://weworkremotely.com/remote-jobs.rss
+    profiles: [full_remote]
+    category: remote_board
+    min_interval_hours: 6
+
+  - id: google_jobs
+    name: Google Jobs (SerpAPI) — agrège LinkedIn, jobs.ch, Indeed, WTTJ…
+    kind: api
+    connector: serpapi_google_jobs
+    profiles: ["*"]
+    category: aggregator
+    min_interval_hours: 24         # quota gratuit limité : 3 profils × 2 requêtes / jour
+
+  # ------------------------------------------------------------------ alertes e-mail (LinkedIn & co)
+  - id: email_alerts
+    name: Alertes e-mail (LinkedIn, jobs.ch, jobup.ch, WTTJ, Free-Work, Malt, APEC…)
+    kind: email
+    connector: email_alerts
+    profiles: ["*"]
+    category: aggregator
+    min_interval_hours: 1
+    # query: regex des expéditeurs acceptés (défaut : voir connectors/email_alerts.py)
+
+  # ------------------------------------------------------------------ chasseurs de têtes via recherche web
+  - id: ws_geneve_recruteurs
+    name: Cabinets de recrutement Genève (recherche web)
+    kind: web_search
+    connector: web_search
+    query: "offre emploi développeur Android Kotlin Genève cabinet de recrutement"
+    profiles: [geneve]
+    category: recruiter
+    min_interval_hours: 24
+    params: {user_location: {city: Geneva, country: CH, timezone: Europe/Zurich}}
+
+  - id: ws_geneve_kmp
+    name: KMP Genève (recherche web)
+    kind: web_search
+    connector: web_search
+    query: "Kotlin Multiplatform developer job Geneva Switzerland"
+    profiles: [geneve]
+    category: aggregator
+    min_interval_hours: 24
+    params: {user_location: {city: Geneva, country: CH, timezone: Europe/Zurich}}
+
+  - id: ws_paris_kmp
+    name: Android/KMP Paris hybride (recherche web)
+    kind: web_search
+    connector: web_search
+    query: "offre développeur Android Kotlin Multiplatform Paris télétravail 3 jours"
+    profiles: [paris_hybride]
+    category: aggregator
+    min_interval_hours: 24
+    params: {user_location: {city: Paris, country: FR, timezone: Europe/Paris}}
+
+  - id: ws_remote_kmp
+    name: KMP remote Europe (recherche web)
+    kind: web_search
+    connector: web_search
+    query: "Kotlin Multiplatform Android developer fully remote Europe job"
+    profiles: [full_remote]
+    category: aggregator
+    min_interval_hours: 24
+
+  - id: ws_freelance_kmp
+    name: Missions freelance Android/KMP (recherche web)
+    kind: web_search
+    connector: web_search
+    query: "mission freelance Kotlin Multiplatform Android télétravail"
+    profiles: [full_remote, paris_hybride]
+    category: freelance
+    min_interval_hours: 24
+
+  - id: ws_linkedin_public
+    name: Offres LinkedIn publiques indexées (recherche web, pas de scraping)
+    kind: web_search
+    connector: web_search
+    query: "site:linkedin.com/jobs/view \"Kotlin Multiplatform\" (Genève OR Geneva OR Paris OR remote)"
+    profiles: ["*"]
+    category: aggregator
+    min_interval_hours: 24

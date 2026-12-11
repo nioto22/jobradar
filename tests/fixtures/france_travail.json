@@ -1,0 +1,8 @@
+{"resultats": [
+ {"id": "190ABCD", "intitule": "Développeur Android Kotlin (H/F)", "description": "Rejoignez notre équipe mobile. Kotlin, Jetpack Compose, 2 jours sur site par semaine à Paris 9e.",
+  "dateCreation": "2026-09-27T10:12:00.000Z", "lieuTravail": {"libelle": "75 - Paris 9e Arrondissement", "codePostal": "75009"},
+  "entreprise": {"nom": "Acme Mobile"}, "typeContrat": "CDI", "typeContratLibelle": "Contrat à durée indéterminée",
+  "salaire": {"libelle": "Annuel de 55000.00 Euros à 65000.00 Euros"}, "origineOffre": {"urlOrigine": "https://candidat.francetravail.fr/offres/recherche/detail/190ABCD"}},
+ {"id": "190EFGH", "intitule": "Comptable (H/F)", "description": "Tenue de la comptabilité.", "dateCreation": "2026-09-26T08:00:00.000Z",
+  "lieuTravail": {"libelle": "92 - Nanterre"}, "entreprise": {}, "typeContrat": "CDI"}
+]}

@@ -1,0 +1,28 @@
+# One image, one service per instance (each with its own Telegram bot, database and config).
+services:
+  jobradar:                         # main instance: config/ + data/ + .env
+    build: .
+    image: jobradar:latest
+    container_name: jobradar
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data              # SQLite database (jobs, feedback, sources added by the Scout)
+      - ./config:/app/config:ro   # profiles / sources / candidate, editable without a rebuild
+    logging: &logging
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  # Second instance: copy instances/exemple to instances/<name>, create instances/<name>/.env
+  # (own TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, IMAP_FOLDER), then uncomment and rename:
+  # jobradar-exemple:
+  #   image: jobradar:latest
+  #   depends_on: [jobradar]        # reuses the image built by the main service
+  #   container_name: jobradar-exemple
+  #   restart: unless-stopped
+  #   # the 2nd file overrides the 1st: shared API keys, instance-specific Telegram and IMAP label
+  #   env_file: [.env, instances/exemple/.env]
+  #   volumes:
+  #     - ./instances/exemple/data:/data
+  #     - ./instances/exemple/config:/app/config:ro
+  #   logging: *logging
