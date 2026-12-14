@@ -6,6 +6,7 @@ import time
 import xml.etree.ElementTree as ET
 
 from ..models import Profile, RawJob, Source
+from ..redact import redact
 from .base import Ctx, SkipSource, connector, html_to_text, keywords_for, parse_date
 
 # ======================================================================= France Travail
@@ -27,7 +28,7 @@ def _ft_access_token(ctx: Ctx) -> str:
         "scope": s.france_travail_scope,
     })
     if resp.status_code != 200:
-        raise RuntimeError(f"OAuth France Travail {resp.status_code} : {resp.text[:300]} — vérifie client_id/secret "
+        raise RuntimeError(f"OAuth France Travail {resp.status_code} : {redact(resp.text)[:300]} — vérifie client_id/secret "
                            "et que l'API « Offres d'emploi v2 » est bien ajoutée à ton application sur francetravail.io")
     payload = resp.json()
     _ft_token.update(value=payload["access_token"], exp=time.time() + payload.get("expires_in", 1400))

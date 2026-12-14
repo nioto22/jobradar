@@ -9,6 +9,7 @@ import time
 from ..config import Settings
 from ..db import Database
 from ..http import PoliteHttp
+from ..redact import redact
 
 log = logging.getLogger(__name__)
 
@@ -99,7 +100,7 @@ class Telegram:
             payload["reply_markup"] = reply_markup
         resp = self.http.post(f"https://api.telegram.org/bot{self.settings.telegram_token}/sendMessage", json=payload)
         if resp.status_code != 200:
-            log.error("Telegram %s : %s", resp.status_code, resp.text[:300])
+            log.error("Telegram %s : %s", resp.status_code, redact(resp.text)[:300])
             return None
         time.sleep(self.pause_s)
         return str(resp.json()["result"]["message_id"])

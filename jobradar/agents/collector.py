@@ -8,6 +8,7 @@ import time
 from ..connectors import PROFILE_AGNOSTIC, REGISTRY, Ctx, SkipSource
 from ..llm import is_llm_error, root_cause
 from ..models import Profile
+from ..redact import redact
 
 log = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ def collect_one(task: dict, ctx: Ctx) -> dict:
             # API Claude injoignable/refusée : on ne compte pas l'échec contre la source
             entry.update(status="llm_error", error=root_cause(exc)[:300])
         else:
-            entry.update(status="error", error=f"{type(exc).__name__}: {exc}"[:300])
+            entry.update(status="error", error=redact(f"{type(exc).__name__}: {exc}")[:300])
             ctx.db.record_source_result(source.id, ok=False, error=entry["error"])
         raw = []
     entry["seconds"] = round(time.monotonic() - t0, 1)

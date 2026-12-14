@@ -7,6 +7,7 @@ import logging
 import sys
 
 from .config import Settings
+from .redact import RedactingFormatter
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,8 +35,11 @@ def main(argv: list[str] | None = None) -> int:
     p_en.add_argument("source_ids", nargs="+")
 
     args = parser.parse_args(argv)
-    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
-                        format="%(asctime)s %(levelname)-7s %(name)s — %(message)s")
+    handler = logging.StreamHandler()
+    handler.setFormatter(RedactingFormatter("%(asctime)s %(levelname)-7s %(name)s — %(message)s"))
+    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, handlers=[handler])
+    # a crash goes through the redacted logs too (python-telegram-bot puts the token in InvalidToken)
+    sys.excepthook = lambda *exc: logging.critical("Erreur fatale", exc_info=exc)
     for noisy in ("httpx", "httpcore", "telegram", "apscheduler"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
