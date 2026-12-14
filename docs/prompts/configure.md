@@ -41,7 +41,8 @@ a sensible one.
 5. **Sources and keys.** Show the table below, limited to the rows that fit my places and remote choices. For each
    one, ask whether I have the key, want to create it, or skip it.
 6. **Notifications and budget.** Telegram, or console only? Telegram is the only channel: there is no e-mail, Slack
-   or push option. Keep the defaults (notify from 60, 🔥 from 80, collect every 180 minutes) unless I object. Which
+   or push option. Console only means that I start each run by hand, and that a run prints the best offers again
+   each time, because only Telegram marks them as sent. Keep the defaults (notify from 60, 🔥 from 80, collect every 180 minutes) unless I object. Which
    time zone? Which contact address may be shown to the sites JobRadar visits?
 
 | Connector | Covers | Needs in `.env` |
@@ -220,6 +221,7 @@ Give me this list, with only the keys and services I chose:
    costs a little, up to `MAX_LLM_JOBS_PER_RUN` offers plus the web searches. I can check the scores before going on.
 4. If I chose Telegram: create the bot with `@BotFather` and fill in `TELEGRAM_BOT_TOKEN`. Start the service, send
    `/start` to the bot, copy the number it answers into `TELEGRAM_CHAT_ID` and start the service again.
+   With Docker, use `docker compose up -d` for that: `docker compose restart` does not read `.env` again.
 5. The service: `python -m jobradar serve`, or `docker compose up -d --build`. It needs the Telegram token. The
    first full run also starts the Scout agent. If I chose console only, I run step 3 whenever I want instead.
 
