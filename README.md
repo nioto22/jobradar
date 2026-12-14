@@ -84,6 +84,15 @@ python -m jobradar doctor                   # vérifie Claude, Telegram, API, IM
 python -m jobradar run --dry-run            # un run complet, notifications affichées en console
 ```
 
+### Avec un assistant de code (Claude Code ou équivalent)
+Deux prompts, en anglais, guident l'assistant ; il te répond dans ta langue. Ouvre-le dans le dépôt cloné et demande :
+1. `Read docs/prompts/install.md and follow it` : [installation](docs/prompts/install.md), tests et premier run de
+   démonstration, sans clé et sans envoi.
+2. `Read docs/prompts/configure.md and follow it` : [configuration](docs/prompts/configure.md) par une série de
+   questions, puis brouillons des fichiers de `config/` et du `.env` à relire. Tu remplis toi-même les clés.
+
+Une page de présentation en anglais se trouve dans [`docs/index.html`](docs/index.html).
+
 ### 1. Ton profil (indispensable)
 1. `config/candidate.md` : remplace le modèle par ton profil (expérience, compétences, critères, prétentions,
    formulations à éviter). C'est ce que lisent l'agent d'étude et l'agent de brouillons.
@@ -210,6 +219,7 @@ jobradar/
 ├── db.py · http.py · llm.py · models.py · config.py
 config/                 # profils, sources, profil candidat (modèle)
 instances/exemple/      # instance d'exemple fictive
+docs/                   # page de présentation et prompts d'installation
 tests/
 ```
 
