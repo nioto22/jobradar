@@ -27,6 +27,7 @@ from .config import Settings
 from .connectors import Ctx
 from .db import Database
 from .http import PoliteHttp
+from .redact import redact
 
 log = logging.getLogger(__name__)
 
@@ -98,7 +99,7 @@ def build_graph(deps: Deps):
             return {"scout_report": run_scout(ctx)}
         except Exception as exc:  # noqa: BLE001
             log.exception("Scout en échec")
-            return {"scout_report": f"Scout en échec : {exc}"}
+            return {"scout_report": redact(f"Scout en échec : {exc}")}
 
     # ---------------------------------------------------------------- agent de récupération
     def plan(state: RadarState) -> dict:

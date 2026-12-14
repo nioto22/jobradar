@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .models import JobAnalysis, RawJob, Source
+from .redact import redact
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sources (
@@ -181,7 +182,8 @@ class Database:
         return out
 
     def source_health(self) -> list[dict]:
-        return [dict(r) for r in self._all(
+        # redacted on read as well: rows written by older versions may hold a key
+        return [{**r, "last_error": redact(r["last_error"] or "") or None} for r in self._all(
             "SELECT id, enabled, fail_count, last_ok, last_error, total_jobs FROM sources ORDER BY total_jobs DESC")]
 
     def set_source_enabled(self, source_id: str, enabled: bool) -> None:

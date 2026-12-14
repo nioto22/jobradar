@@ -9,6 +9,7 @@ import logging
 from typing import Any, Protocol
 
 from .models import ExtractedJobs
+from .redact import redact
 
 log = logging.getLogger(__name__)
 
@@ -83,7 +84,7 @@ def root_cause(exc: BaseException) -> str:
     parts, seen = [], set()
     while exc is not None and id(exc) not in seen:
         seen.add(id(exc))
-        parts.append(f"{type(exc).__name__}: {exc}".strip()[:200])
+        parts.append(redact(f"{type(exc).__name__}: {exc}".strip())[:200])
         exc = exc.__cause__ or exc.__context__
     return " ← ".join(parts)
 
