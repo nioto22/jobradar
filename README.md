@@ -3,6 +3,8 @@
 Réseau agentique **LangGraph + Claude API** qui surveille en continu les offres d'emploi correspondant à
 **ton** profil, les note avec un LLM et te les pousse sur **Telegram** avec un score et des boutons de feedback.
 
+🌐 Page de présentation : https://nioto22.github.io/jobradar/
+
 Le métier visé, les zones et les critères se règlent dans `config/`. La configuration fournie est un
 **exemple** : un développeur Android / Kotlin Multiplatform avec 3 profils de recherche.
 
