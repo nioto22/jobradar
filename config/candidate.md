@@ -1,4 +1,4 @@
-# Profil candidat (lu par l'agent d'étude et par l'agent de brouillons — à remplir)
+# Profil candidat (lu par Claude pour noter les offres et rédiger les brouillons — à remplir)
 
 <!-- Modèle : remplace chaque [crochet] par tes informations. Une fois rempli, ce fichier contient
      des données personnelles : ne le pousse pas dans un dépôt public. -->

@@ -1,17 +1,17 @@
 # Profils de recherche = les 3 « bots ». Chaque annonce est notée pour chaque profil.
 # Exemple fourni : développeur Android / Kotlin Multiplatform (Genève, Paris hybride, full remote).
 # Adapte `domain` et `profiles` à ton métier : voir aussi instances/exemple/config/profiles.yaml.
-# `description` est lue par l'agent d'étude (LLM) : c'est là que tu exprimes tes critères fins.
+# `description` est lue par Claude à l'étape d'étude : c'est là que tu exprimes tes critères fins.
 # `location.aliases` : lieux acceptés (comparaison sans accents ni casse).
 
-# Métier visé : tout ce qui rend le moteur spécifique à ce candidat (lu par les agents).
+# Métier visé : tout ce qui rend le moteur spécifique à ce candidat (lu à chaque étape).
 domain:
   name: JobRadar Android/KMP
   role_label: "développeur Android / Kotlin / Kotlin Multiplatform (mobile) ; secondairement développeur web / SaaS"
   bonus_skills: ["Kotlin Multiplatform", "Compose"]
   scoring_guide: >-
     90+ = match idéal (Android senior KMP/Compose, contraintes respectées) ; 60-80 = bon poste Android
-    Kotlin ; poste web/SaaS/fullstack sans Android = 40-55 au plus (pas de produit web en prod à montrer),
+    Kotlin ; poste web/SaaS/fullstack sans Android = 40-55 au plus,
     jusqu'à 65 s'il inclut une app mobile Kotlin/KMP ; <40 = hors cible ou contraintes non respectées.
   red_flags_hint: >-
     salaire très bas, stack legacy (Java seul), poste en réalité iOS/Flutter/React Native,

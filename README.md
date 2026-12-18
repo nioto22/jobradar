@@ -1,7 +1,7 @@
-# JobRadar — réseau d'agents de veille emploi
+# JobRadar — veille emploi : une chaîne fixe et un agent, le Scout
 
-Réseau agentique **LangGraph + Claude API** qui surveille en continu les offres d'emploi correspondant à
-**ton** profil, les note avec un LLM et te les pousse sur **Telegram** avec un score et des boutons de feedback.
+Chaîne **LangGraph + Claude API** qui surveille en continu les offres d'emploi correspondant à
+**ton** profil, les fait noter par Claude et te les pousse sur **Telegram** avec un score et des boutons de feedback.
 
 🌐 Page de présentation : https://nioto22.github.io/jobradar/
 
@@ -37,13 +37,17 @@ flowchart LR
     TG -. feedback .-> ANA
 ```
 
-| Agent | Rôle | Techno |
+Un seul composant est un agent au sens fort : le **Scout**, qui choisit lui-même ses recherches et ses outils.
+Le reste est une chaîne fixe, volontairement, pour rester vérifiable : Claude n'y est appelé que pour lire
+(extraire les offres d'une page, d'un e-mail ou d'une recherche web, les noter) ou rédiger un brouillon.
+
+| Étape | Rôle | Techno |
 |---|---|---|
 | **Scout** (recherche de sources) | Découvre cabinets, chasseurs de têtes, job boards, pages carrières ; teste chaque page (`robots.txt`, rendu sans JS, présence d'offres) ; ajoute des sources `page` ou des requêtes `web_search` ; recommande des alertes e-mail ; désactive les sources mortes. Tourne 1×/semaine ou quand un profil est « à sec ». | Sous-graphe ReAct LangGraph (`agent ⇄ ToolNode`), outil serveur `web_search` de Claude, Sonnet |
 | **Récupération** | Planifie les couples *source × profil* dus (quotas respectés) puis les exécute **en parallèle** via `Send`. | Connecteurs : France Travail, Adzuna FR/CH, Remotive, Remote OK, Himalayas, RSS, Google Jobs (SerpAPI), alertes e-mail IMAP, pages de cabinets, recherche web |
-| **Étude** | Déduplication inter-sources, pré-filtre regex gratuit, **analyse structurée** (remote réel, jours sur site, compétences clés, contrat, salaire/TJM, taux d'activité, red flags, score par profil), puis **règles déterministes** (zone, jours sur site, full remote, contrat, entreprises exclues). Apprend de ton feedback. | Haiku 4.5 + `with_structured_output(JobAnalysis)` |
+| **Étude** | Déduplication inter-sources, pré-filtre regex gratuit, **analyse structurée** (remote réel, jours sur site, compétences clés, contrat, salaire/TJM, taux d'activité, red flags, score par profil), puis **règles déterministes** (zone, jours sur site, full remote, contrat, entreprises exclues). Tes derniers avis (👍, 👎, ✅ Postulé) sont rappelés à Claude à chaque analyse. | Haiku 4.5 + `with_structured_output(JobAnalysis)` |
 | **Notification** | Message Telegram HTML : score par profil, 🔥 au-dessus du seuil, résumé, liens sources (attributions incluses), boutons 👍 / 👎 / ✅ Postulé / ✍️ Brouillon. | Bot API Telegram |
-| **Automatisation** | Superviseur (déclenche le Scout), santé des sources (désactivation après 5 échecs), rapports, planification toutes les 3 h (hors 22h-7h), bilan hebdo, commandes Telegram, **brouillon de candidature** personnalisé. | python-telegram-bot + JobQueue, Sonnet |
+| **Automatisation** | Superviseur (déclenche le Scout), santé des sources (après 5 échecs consécutifs, une source ajoutée par le Scout est désactivée ; une source de `sources.yaml` n'est pas coupée automatiquement, seulement signalée), rapports, planification toutes les 3 h (hors 22h-7h), bilan hebdo, commandes Telegram, **brouillon de candidature** personnalisé. | python-telegram-bot + JobQueue, Sonnet |
 
 ### Approche légale : LinkedIn et chasseurs de têtes sans scraping
 Les CGU de LinkedIn interdisent le scraping. JobRadar **n'a aucun connecteur qui charge des pages LinkedIn** ;
@@ -71,7 +75,7 @@ actives.
 Prérequis : Docker (Raspberry Pi 4/5, VPS ou poste) **ou** Python 3.12+.
 
 ```bash
-git clone <url-du-depot> jobradar && cd jobradar
+git clone https://github.com/nioto22/jobradar.git && cd jobradar
 cp .env.example .env && nano .env          # clés et réglages (voir ci-dessous)
 mkdir -p data
 docker compose up -d --build
@@ -97,7 +101,7 @@ Une page de présentation en anglais se trouve dans [`docs/index.html`](docs/ind
 
 ### 1. Ton profil (indispensable)
 1. `config/candidate.md` : remplace le modèle par ton profil (expérience, compétences, critères, prétentions,
-   formulations à éviter). C'est ce que lisent l'agent d'étude et l'agent de brouillons.
+   formulations à éviter). C'est ce que lit Claude pour noter les offres et rédiger les brouillons.
 2. `config/profiles.yaml` : section `domain` (métier visé, guide de notation, compétences bonus, regex) et
    un bloc par profil de recherche (zone, télétravail, contrats, mots-clés par connecteur).
    **Si ton métier n'est pas développeur Android**, renseigne aussi la section `prefilter` et tous les champs
@@ -136,7 +140,7 @@ Le Scout te proposera d'autres alertes dans son rapport hebdomadaire.
 ## Utilisation
 
 **Telegram** : `/run [profil]` · `/scout` · `/top [profil]` · `/stats` · `/sources` · `/profils` · `/pause` · `/resume`.
-Sur chaque offre : 👍 / 👎 (alimente l'agent d'étude), ✅ Postulé, ✍️ Brouillon (message de candidature + 3 questions à poser).
+Sur chaque offre : 👍 / 👎 (rappelés à Claude aux analyses suivantes), ✅ Postulé, ✍️ Brouillon (message de candidature + 3 questions à poser).
 
 **CLI** :
 ```bash
@@ -156,7 +160,7 @@ python -m jobradar serve                    # bot + planification (commande du c
 
 ## Plusieurs candidats : les instances
 
-Le moteur (les 5 agents) est commun ; tout ce qui est propre à une personne vit dans un dossier d'instance :
+Le moteur (la chaîne et le Scout) est commun ; tout ce qui est propre à une personne vit dans un dossier d'instance :
 
 ```
 config/ + data/ + .env              ← instance principale
@@ -164,7 +168,7 @@ instances/exemple/                  ← instance d'exemple (candidate fictive, s
 ├── config/profiles.yaml            ← métier visé (section `domain`), profils Lausanne / Lyon,
 │                                     taux 80 %, plancher salarial, entreprise exclue, pré-filtre
 ├── config/sources.yaml             ← sources seed (pas de job boards remote)
-├── config/candidate.md             ← profil lu par l'agent d'étude et les brouillons
+├── config/candidate.md             ← profil lu par Claude (notation et brouillons)
 ├── config/scout.md                 ← pistes du Scout
 ├── .env                            ← à créer : bot Telegram + chat_id + libellé Gmail propres à l'instance
 └── data/                           ← base SQLite séparée (créée au premier run)
@@ -214,7 +218,7 @@ notifications, instance d'exemple, et un test d'intégration du graphe complet a
 ## Structure
 ```
 jobradar/
-├── graph.py            # le réseau LangGraph (StateGraph + Send)
+├── graph.py            # la chaîne LangGraph (StateGraph + Send)
 ├── agents/             # scout · collector · analyst · notifier · automation
 ├── connectors/         # outils de récupération (API, RSS, IMAP, pages, web_search)
 ├── telegram_bot.py     # runtime : commandes, feedback, planification
